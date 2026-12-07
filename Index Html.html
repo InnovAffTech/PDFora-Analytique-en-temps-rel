@@ -1,0 +1,1662 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PDFora — Fusionner, convertir et analyser vos PDF</title>
+  <meta name="description" content="PDFora réunit des outils simples pour fusionner, diviser, convertir, organiser, protéger et analyser vos fichiers PDF depuis votre navigateur.">
+  <meta name="theme-color" content="#000000">
+  <meta name="google-adsense-account" content="ca-pub-8634052650473065">
+  <link rel="canonical" href="https://pdfora.shop">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+  <!-- public/ads.txt à créer :
+  google.com, pub-8634052650473065, DIRECT, f08c47fec0942fa0
+  -->
+
+  <style>
+    :root{
+      --void:#000;
+      --obsidian:#0d0c11;
+      --charcoal:#121212;
+      --onyx:#12151d;
+      --graphite:#3e3c41;
+      --ash:#848895;
+      --fog:#ababba;
+      --white:#fff;
+      --hairline:rgba(234,236,240,.12);
+      --hairline-strong:rgba(234,236,240,.22);
+      --violet:#8d5cff;
+      --magenta:#ff45b5;
+      --green:#52ffb8;
+      --blue:#44b8ff;
+      --danger:#ff7a7a;
+      --success:#65ffc8;
+      --max:1280px;
+      --r-card:12px;
+      --r-pill:9999px;
+      --shadow-pill:rgba(0,0,0,.17) 0 2px 4px 1px, rgba(255,255,255,.29) 0 -4px 12px 0 inset, rgba(255,255,255,.4) 0 1px 0 0 inset, rgba(255,255,255,.2) 0 -1px 0 0 inset;
+      --font:"Space Grotesk",Inter,system-ui,sans-serif;
+      --body:Inter,system-ui,sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:var(--void);
+      color:var(--white);
+      font-family:var(--body);
+      line-height:1.55;
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+    }
+    body.menu-open{overflow:hidden}
+    a{color:inherit;text-decoration:none}
+    button,input{font:inherit}
+    button,a{-webkit-tap-highlight-color:transparent}
+    svg{display:block}
+    :focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:10px}
+
+    .skip{
+      position:fixed;
+      top:12px;
+      left:12px;
+      z-index:1000;
+      padding:10px 14px;
+      background:#fff;
+      color:#000;
+      border-radius:var(--r-pill);
+      transform:translateY(-150%);
+    }
+    .skip:focus{transform:translateY(0)}
+
+    .container{
+      width:min(calc(100% - 40px),var(--max));
+      margin-inline:auto;
+    }
+
+    .aurora-bg{
+      position:fixed;
+      inset:0;
+      z-index:-3;
+      background:
+        radial-gradient(circle at 72% 14%, rgba(141,92,255,.28), transparent 34%),
+        radial-gradient(circle at 85% 38%, rgba(255,69,181,.20), transparent 28%),
+        radial-gradient(circle at 62% 67%, rgba(82,255,184,.12), transparent 34%),
+        linear-gradient(180deg,#000,#050208 38%,#000 100%);
+    }
+    .aurora-wave{
+      position:fixed;
+      z-index:-2;
+      top:58px;
+      right:-18vw;
+      width:78vw;
+      height:44vw;
+      min-width:680px;
+      min-height:360px;
+      opacity:.85;
+      filter:blur(.2px);
+      pointer-events:none;
+      animation:waveFloat 11s ease-in-out infinite;
+    }
+    .aurora-wave::before,
+    .aurora-wave::after{
+      content:"";
+      position:absolute;
+      inset:8%;
+      border-radius:50%;
+      background:
+        conic-gradient(from 110deg,
+          transparent 0deg,
+          rgba(82,255,184,.08) 38deg,
+          rgba(141,92,255,.58) 94deg,
+          rgba(255,69,181,.52) 142deg,
+          rgba(68,184,255,.18) 210deg,
+          transparent 294deg);
+      transform:rotate(-10deg) skewX(-16deg);
+      filter:blur(18px);
+    }
+    .aurora-wave::after{
+      inset:22% 0 12% 14%;
+      opacity:.75;
+      transform:rotate(12deg) skewX(18deg);
+      filter:blur(28px);
+    }
+    @keyframes waveFloat{
+      0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+      50%{transform:translate3d(-22px,18px,0) rotate(2deg)}
+    }
+
+    .announcement{
+      min-height:38px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:8px 18px;
+      color:var(--fog);
+      background:rgba(13,12,17,.88);
+      border-bottom:1px solid var(--hairline);
+      font-size:13px;
+      text-align:center;
+      backdrop-filter:blur(18px);
+    }
+    .announcement a{
+      color:#fff;
+      text-decoration:underline;
+      text-underline-offset:4px;
+    }
+
+    .nav-wrap{
+      position:sticky;
+      top:0;
+      z-index:100;
+      background:rgba(18,21,29,.84);
+      border-bottom:1px solid var(--hairline);
+      backdrop-filter:blur(20px);
+    }
+    .nav{
+      height:64px;
+      display:flex;
+      align-items:center;
+      gap:28px;
+    }
+    .logo{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      font-family:var(--font);
+      font-weight:700;
+      letter-spacing:-.04em;
+      font-size:22px;
+    }
+    .mark{
+      width:35px;
+      height:35px;
+      display:grid;
+      place-items:center;
+      border-radius:10px;
+      background:
+        linear-gradient(135deg,rgba(141,92,255,.95),rgba(255,69,181,.7) 52%,rgba(82,255,184,.8));
+      box-shadow:0 0 24px rgba(141,92,255,.34);
+      position:relative;
+      overflow:hidden;
+    }
+    .mark::after{
+      content:"";
+      position:absolute;
+      inset:1px;
+      border-radius:9px;
+      background:rgba(0,0,0,.22);
+    }
+    .mark svg{position:relative;z-index:1;width:20px}
+
+    .nav-links{
+      display:flex;
+      align-items:center;
+      gap:22px;
+      margin:auto;
+      color:var(--fog);
+      font-size:14px;
+    }
+    .nav-links a{
+      position:relative;
+      padding:8px 0;
+      transition:color .2s ease;
+    }
+    .nav-links a:hover{color:#fff}
+    .nav-links a::after{
+      content:"";
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:2px;
+      height:1px;
+      background:linear-gradient(90deg,var(--violet),var(--green));
+      transform:scaleX(0);
+      transform-origin:right;
+      transition:transform .22s ease;
+    }
+    .nav-links a:hover::after{
+      transform:scaleX(1);
+      transform-origin:left;
+    }
+
+    .nav-actions{display:flex;gap:10px}
+    .btn{
+      position:relative;
+      min-height:42px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:9px;
+      overflow:hidden;
+      padding:0 18px;
+      border:1px solid var(--hairline-strong);
+      border-radius:var(--r-pill);
+      color:#fff;
+      background:rgba(18,18,18,.92);
+      box-shadow:none;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+      letter-spacing:-.01em;
+      transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease,color .18s ease;
+    }
+    .btn:hover{
+      transform:translateY(-2px);
+      border-color:rgba(255,255,255,.35);
+      background:#121212;
+    }
+    .btn:active,.btn.clicked{transform:translateY(1px) scale(.97)}
+    .btn-primary{
+      border-color:rgba(255,255,255,.18);
+      background:#121212;
+      box-shadow:var(--shadow-pill);
+    }
+    .btn-primary:hover{
+      box-shadow:var(--shadow-pill),0 0 32px rgba(141,92,255,.28);
+    }
+    .btn-ghost{
+      background:rgba(13,12,17,.62);
+      color:var(--fog);
+    }
+    .btn-ghost:hover{color:#fff}
+    .btn svg{width:17px}
+
+    .ripple{
+      position:absolute;
+      border-radius:50%;
+      pointer-events:none;
+      background:rgba(255,255,255,.28);
+      transform:scale(0);
+      animation:ripple .55s linear;
+    }
+    @keyframes ripple{
+      to{opacity:0;transform:scale(4)}
+    }
+
+    .menu-btn{
+      display:none;
+      width:42px;
+      height:42px;
+      margin-left:auto;
+      border:1px solid var(--hairline);
+      border-radius:var(--r-pill);
+      background:rgba(13,12,17,.7);
+      color:#fff;
+      cursor:pointer;
+    }
+    .menu-btn svg{width:21px;margin:auto}
+    .mobile-menu{display:none}
+
+    .hero{
+      padding:82px 0 90px;
+      position:relative;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns:minmax(0,.95fr) minmax(420px,1.05fr);
+      align-items:center;
+      gap:64px;
+    }
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin:0 0 18px;
+      padding:7px 12px;
+      color:var(--fog);
+      background:rgba(13,12,17,.78);
+      border:1px solid var(--hairline);
+      border-radius:var(--r-pill);
+      font-size:12px;
+      font-weight:600;
+      letter-spacing:-.01em;
+    }
+    .eyebrow::before{
+      content:"";
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:var(--green);
+      box-shadow:0 0 16px var(--green);
+    }
+    h1,h2,h3{
+      font-family:var(--font);
+      letter-spacing:-.045em;
+      margin:0;
+    }
+    h1{
+      max-width:720px;
+      font-size:clamp(52px,7vw,96px);
+      line-height:.96;
+      font-weight:300;
+    }
+    .glow-text{
+      background:linear-gradient(90deg,#fff 8%,#e9d7ff 32%,#ff89da 62%,#85ffd0 96%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      text-shadow:0 0 40px rgba(141,92,255,.18);
+    }
+    .hero-copy{
+      max-width:640px;
+      margin:24px 0 30px;
+      color:var(--fog);
+      font-size:18px;
+      letter-spacing:-.01em;
+    }
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+    .proof{
+      margin-top:22px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      color:var(--ash);
+      font-size:13px;
+    }
+    .proof span{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+    }
+    .proof svg{width:15px;color:var(--green)}
+
+    .product{
+      position:relative;
+      min-height:520px;
+    }
+    .product-card{
+      position:absolute;
+      inset:0;
+      padding:1px;
+      border-radius:22px;
+      background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(141,92,255,.32),rgba(82,255,184,.12));
+      transition:transform .35s ease;
+    }
+    .product:hover .product-card{transform:translateY(-8px) rotate(.5deg)}
+    .product-inner{
+      height:100%;
+      overflow:hidden;
+      border-radius:21px;
+      background:rgba(13,12,17,.92);
+      border:1px solid rgba(255,255,255,.08);
+      backdrop-filter:blur(18px);
+    }
+    .browser{
+      height:46px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:0 16px;
+      background:rgba(18,21,29,.92);
+      border-bottom:1px solid var(--hairline);
+    }
+    .dot{width:9px;height:9px;border-radius:50%;background:#4c4b55}
+    .url{
+      width:52%;
+      height:24px;
+      margin-left:10px;
+      display:flex;
+      align-items:center;
+      padding:0 10px;
+      border:1px solid var(--hairline);
+      border-radius:var(--r-pill);
+      color:var(--ash);
+      font-size:11px;
+      background:#0d0c11;
+    }
+    .app{
+      display:grid;
+      grid-template-columns:154px 1fr;
+      min-height:474px;
+    }
+    .side{
+      padding:18px 12px;
+      border-right:1px solid var(--hairline);
+      background:#08080c;
+    }
+    .side-logo{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:24px;
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:-.03em;
+    }
+    .mini-mark{
+      width:22px;
+      height:22px;
+      display:grid;
+      place-items:center;
+      border-radius:7px;
+      background:linear-gradient(135deg,var(--violet),var(--magenta));
+    }
+    .side-item{
+      height:34px;
+      margin-bottom:6px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:0 10px;
+      border-radius:10px;
+      color:var(--ash);
+      font-size:11px;
+      background:transparent;
+    }
+    .side-item.active{
+      color:#fff;
+      background:rgba(255,255,255,.08);
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
+    }
+    .side-dot{width:8px;height:8px;border-radius:50%;background:var(--ash)}
+    .active .side-dot{background:var(--green);box-shadow:0 0 12px var(--green)}
+
+    .workspace{padding:22px}
+    .workspace-top{
+      display:flex;
+      align-items:start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:18px;
+    }
+    .workspace-top small{
+      color:var(--ash);
+      font-size:11px;
+    }
+    .workspace-top h2{
+      margin-top:4px;
+      font-size:28px;
+      line-height:1.08;
+      font-weight:400;
+    }
+    .status{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      padding:7px 10px;
+      border:1px solid rgba(82,255,184,.22);
+      border-radius:var(--r-pill);
+      color:var(--success);
+      background:rgba(82,255,184,.07);
+      font-size:11px;
+      font-weight:600;
+      white-space:nowrap;
+    }
+    .status::before{
+      content:"";
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:var(--green);
+      box-shadow:0 0 12px var(--green);
+    }
+    .dropzone{
+      min-height:178px;
+      display:grid;
+      place-items:center;
+      padding:22px;
+      border:1px dashed rgba(234,236,240,.22);
+      border-radius:18px;
+      background:
+        radial-gradient(circle at 50% 0,rgba(141,92,255,.14),transparent 52%),
+        rgba(255,255,255,.025);
+      text-align:center;
+      transition:transform .25s ease,border-color .25s ease,background .25s ease;
+    }
+    .dropzone:hover{
+      transform:scale(1.015);
+      border-color:rgba(82,255,184,.42);
+      background:
+        radial-gradient(circle at 50% 0,rgba(82,255,184,.12),transparent 54%),
+        rgba(255,255,255,.04);
+    }
+    .upload-icon{
+      width:48px;
+      height:48px;
+      display:grid;
+      place-items:center;
+      margin:0 auto 12px;
+      border-radius:16px;
+      background:#121212;
+      box-shadow:var(--shadow-pill);
+    }
+    .upload-icon svg{width:23px;color:#fff}
+    .dropzone strong{display:block;font-size:15px}
+    .dropzone span{display:block;margin-top:4px;color:var(--ash);font-size:12px}
+    .mock-progress{
+      margin-top:16px;
+      height:8px;
+      overflow:hidden;
+      border-radius:var(--r-pill);
+      background:rgba(255,255,255,.08);
+    }
+    .mock-progress i{
+      display:block;
+      width:72%;
+      height:100%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,var(--violet),var(--magenta),var(--green));
+      animation:progress 3.2s ease-in-out infinite;
+    }
+    @keyframes progress{
+      0%,100%{width:42%}
+      50%{width:86%}
+    }
+    .mini-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+    .mini-card{
+      padding:13px;
+      border:1px solid var(--hairline);
+      border-radius:14px;
+      background:rgba(255,255,255,.035);
+    }
+    .mini-card b{display:block;font-size:17px}
+    .mini-card span{color:var(--ash);font-size:11px}
+
+    .floating{
+      position:absolute;
+      z-index:4;
+      display:flex;
+      align-items:center;
+      gap:9px;
+      padding:11px 13px;
+      border:1px solid var(--hairline-strong);
+      border-radius:var(--r-pill);
+      background:rgba(13,12,17,.86);
+      backdrop-filter:blur(16px);
+      color:#fff;
+      font-size:12px;
+      font-weight:600;
+      animation:float 4s ease-in-out infinite;
+    }
+    .floating svg{width:17px;color:var(--green)}
+    .floating.one{top:30px;right:-8px}
+    .floating.two{bottom:38px;left:-26px;animation-delay:-2s}
+    @keyframes float{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-9px)}
+    }
+
+    .section{padding:88px 0;border-top:1px solid var(--hairline)}
+    .section-head{
+      max-width:760px;
+      margin-bottom:36px;
+    }
+    .section-head.center{
+      margin-inline:auto;
+      text-align:center;
+    }
+    .section h2{
+      font-size:clamp(38px,5vw,66px);
+      line-height:1.03;
+      font-weight:300;
+    }
+    .section-head p{
+      margin:16px 0 0;
+      color:var(--fog);
+      font-size:17px;
+    }
+
+    .tool-toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:22px;
+    }
+    .chip{
+      min-height:36px;
+      padding:0 14px;
+      border:1px solid var(--hairline);
+      border-radius:var(--r-pill);
+      background:rgba(13,12,17,.65);
+      color:var(--fog);
+      cursor:pointer;
+      transition:transform .18s ease,border-color .18s ease,color .18s ease,background .18s ease;
+    }
+    .chip:hover,.chip.active{
+      color:#fff;
+      border-color:rgba(255,255,255,.32);
+      background:#121212;
+      transform:translateY(-2px);
+    }
+
+    .tools-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+    }
+    .tool-card{
+      min-height:210px;
+      display:flex;
+      flex-direction:column;
+      padding:22px;
+      border:1px solid var(--hairline);
+      border-radius:var(--r-card);
+      background:
+        linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),
+        var(--obsidian);
+      transition:transform .22s ease,border-color .22s ease,background .22s ease;
+      cursor:pointer;
+    }
+    .tool-card:hover{
+      transform:translateY(-7px);
+      border-color:rgba(234,236,240,.34);
+      background:
+        radial-gradient(circle at 80% 0,rgba(141,92,255,.16),transparent 45%),
+        linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.018)),
+        var(--obsidian);
+    }
+    .tool-card:active{transform:translateY(-2px) scale(.985)}
+    .tool-icon{
+      width:42px;
+      height:42px;
+      display:grid;
+      place-items:center;
+      margin-bottom:24px;
+      border:1px solid var(--hairline);
+      border-radius:14px;
+      background:#121212;
+      color:#fff;
+      transition:transform .22s ease,box-shadow .22s ease,color .22s ease;
+    }
+    .tool-card:hover .tool-icon{
+      transform:rotate(-6deg) scale(1.08);
+      color:var(--green);
+      box-shadow:0 0 24px rgba(82,255,184,.12);
+    }
+    .tool-icon svg{width:21px}
+    .tool-card h3{
+      font-size:21px;
+      line-height:1.15;
+      font-weight:400;
+      margin-bottom:8px;
+    }
+    .tool-card p{
+      margin:0 0 18px;
+      color:var(--fog);
+      font-size:13px;
+    }
+    .tool-card .meta{
+      margin-top:auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      color:var(--ash);
+      font-size:12px;
+    }
+    .tag{
+      padding:5px 9px;
+      border:1px solid var(--hairline);
+      border-radius:var(--r-pill);
+      color:var(--fog);
+      background:rgba(255,255,255,.03);
+    }
+    .arrow{
+      color:#fff;
+      transition:transform .2s ease;
+    }
+    .tool-card:hover .arrow{transform:translateX(4px)}
+
+    .split{
+      display:grid;
+      grid-template-columns:.9fr 1.1fr;
+      gap:42px;
+      align-items:center;
+    }
+    .privacy-panel{
+      padding:26px;
+      border:1px solid var(--hairline);
+      border-radius:20px;
+      background:
+        radial-gradient(circle at 85% 18%,rgba(82,255,184,.1),transparent 34%),
+        radial-gradient(circle at 22% 0,rgba(141,92,255,.16),transparent 38%),
+        rgba(13,12,17,.78);
+    }
+    .privacy-row{
+      display:grid;
+      grid-template-columns:44px 1fr auto;
+      align-items:center;
+      gap:14px;
+      padding:16px 0;
+      border-bottom:1px solid var(--hairline);
+    }
+    .privacy-row:last-child{border-bottom:0}
+    .privacy-row i{
+      width:44px;
+      height:44px;
+      display:grid;
+      place-items:center;
+      border-radius:14px;
+      background:#121212;
+      font-style:normal;
+    }
+    .privacy-row svg{width:22px;color:var(--green)}
+    .privacy-row h3{
+      font-size:18px;
+      font-weight:400;
+      letter-spacing:-.03em;
+    }
+    .privacy-row p{
+      margin:3px 0 0;
+      color:var(--fog);
+      font-size:13px;
+    }
+    .state{
+      padding:6px 10px;
+      border:1px solid rgba(82,255,184,.25);
+      border-radius:var(--r-pill);
+      color:var(--success);
+      background:rgba(82,255,184,.06);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .pricing{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+    }
+    .plan{
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      padding:24px;
+      border:1px solid var(--hairline);
+      border-radius:var(--r-card);
+      background:rgba(13,12,17,.82);
+      transition:transform .22s ease,border-color .22s ease,background .22s ease;
+    }
+    .plan:hover{
+      transform:translateY(-7px);
+      border-color:rgba(255,255,255,.34);
+      background:#0d0c11;
+    }
+    .plan.featured{
+      border-color:rgba(82,255,184,.45);
+      background:
+        radial-gradient(circle at 70% 0,rgba(82,255,184,.12),transparent 38%),
+        #0d0c11;
+    }
+    .badge{
+      position:absolute;
+      top:-14px;
+      right:16px;
+      padding:6px 10px;
+      border-radius:var(--r-pill);
+      color:#000;
+      background:linear-gradient(90deg,var(--green),#d8fff2);
+      font-size:11px;
+      font-weight:700;
+    }
+    .plan-name{
+      color:var(--ash);
+      font-size:12px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .price{
+      margin:12px 0;
+      font-family:var(--font);
+      font-size:40px;
+      line-height:1;
+      letter-spacing:-.05em;
+    }
+    .price small{
+      color:var(--ash);
+      font-size:13px;
+      font-family:var(--body);
+      letter-spacing:0;
+    }
+    .plan p{color:var(--fog);font-size:13px;margin:0;min-height:62px}
+    .plan ul{
+      margin:20px 0 24px;
+      padding:18px 0 0;
+      border-top:1px solid var(--hairline);
+      list-style:none;
+    }
+    .plan li{
+      display:flex;
+      gap:8px;
+      color:var(--fog);
+      font-size:13px;
+      margin-bottom:10px;
+    }
+    .plan li svg{
+      width:15px;
+      flex:0 0 auto;
+      color:var(--green);
+      margin-top:2px;
+    }
+    .plan .btn{width:100%;margin-top:auto}
+
+    .faq{
+      display:grid;
+      grid-template-columns:.8fr 1.2fr;
+      gap:52px;
+    }
+    .faq-list{
+      border-top:1px solid var(--hairline);
+    }
+    details{
+      border-bottom:1px solid var(--hairline);
+    }
+    summary{
+      min-height:74px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      list-style:none;
+      cursor:pointer;
+      font-family:var(--font);
+      font-size:21px;
+      letter-spacing:-.03em;
+    }
+    summary::-webkit-details-marker{display:none}
+    summary::after{
+      content:"+";
+      width:32px;
+      height:32px;
+      display:grid;
+      place-items:center;
+      flex:0 0 auto;
+      border:1px solid var(--hairline);
+      border-radius:50%;
+      color:#fff;
+      transition:transform .2s ease,background .2s ease;
+    }
+    details[open] summary::after{
+      content:"−";
+      background:#121212;
+      transform:rotate(180deg);
+    }
+    details p{
+      margin:0;
+      padding:0 52px 22px 0;
+      color:var(--fog);
+      font-size:14px;
+      animation:reveal .22s ease;
+    }
+    @keyframes reveal{
+      from{opacity:0;transform:translateY(-6px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .final{
+      padding:0 0 88px;
+    }
+    .cta{
+      position:relative;
+      overflow:hidden;
+      padding:54px;
+      border:1px solid var(--hairline);
+      border-radius:24px;
+      background:
+        radial-gradient(circle at 86% 20%,rgba(255,69,181,.18),transparent 36%),
+        radial-gradient(circle at 66% 82%,rgba(82,255,184,.12),transparent 34%),
+        #0d0c11;
+    }
+    .cta::after{
+      content:"PDFora";
+      position:absolute;
+      right:22px;
+      bottom:-48px;
+      color:rgba(255,255,255,.035);
+      font-family:var(--font);
+      font-size:158px;
+      font-weight:700;
+      letter-spacing:-.07em;
+      pointer-events:none;
+    }
+    .cta h2{
+      position:relative;
+      z-index:1;
+      max-width:780px;
+      font-size:clamp(38px,5vw,68px);
+      line-height:1.02;
+      font-weight:300;
+    }
+    .cta p{
+      position:relative;
+      z-index:1;
+      max-width:620px;
+      color:var(--fog);
+      font-size:17px;
+      margin:16px 0 24px;
+    }
+    .cta .btn{z-index:1}
+
+    footer{
+      padding:52px 0 28px;
+      border-top:1px solid var(--hairline);
+      background:#030305;
+    }
+    .footer-grid{
+      display:grid;
+      grid-template-columns:1.5fr repeat(3,1fr);
+      gap:44px;
+    }
+    .footer-brand p{
+      max-width:360px;
+      margin:16px 0 0;
+      color:var(--fog);
+      font-size:14px;
+    }
+    .footer-col h3{
+      margin:0 0 14px;
+      color:#fff;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+    .footer-links{
+      display:grid;
+      gap:10px;
+      color:var(--fog);
+      font-size:14px;
+    }
+    .footer-links a:hover{
+      color:#fff;
+      text-decoration:underline;
+      text-underline-offset:4px;
+    }
+    .footer-bottom{
+      display:flex;
+      justify-content:space-between;
+      gap:18px;
+      margin-top:42px;
+      padding-top:22px;
+      border-top:1px solid var(--hairline);
+      color:var(--ash);
+      font-size:12px;
+    }
+
+    .consent{
+      position:fixed;
+      z-index:1200;
+      right:18px;
+      bottom:18px;
+      width:min(430px,calc(100% - 36px));
+      padding:20px;
+      border:1px solid var(--hairline-strong);
+      border-radius:18px;
+      background:rgba(13,12,17,.94);
+      backdrop-filter:blur(18px);
+      color:#fff;
+    }
+    .consent[hidden]{display:none}
+    .consent h2{
+      font-family:var(--font);
+      margin:0 0 8px;
+      font-size:20px;
+      letter-spacing:-.03em;
+    }
+    .consent p{
+      margin:0 0 14px;
+      color:var(--fog);
+      font-size:13px;
+    }
+    .consent-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    @media(max-width:1100px){
+      .tools-grid,.pricing{grid-template-columns:repeat(2,1fr)}
+      .hero-grid,.split,.faq{grid-template-columns:1fr}
+      .product{min-height:520px;max-width:720px;margin-inline:auto}
+    }
+    @media(max-width:760px){
+      .nav-links,.nav-actions{display:none}
+      .menu-btn{display:block}
+      .mobile-menu{
+        position:fixed;
+        z-index:99;
+        inset:103px 0 0;
+        padding:18px 20px;
+        background:rgba(0,0,0,.96);
+        backdrop-filter:blur(20px);
+      }
+      .mobile-menu.open{display:block}
+      .mobile-menu a{
+        min-height:54px;
+        display:flex;
+        align-items:center;
+        border-bottom:1px solid var(--hairline);
+        color:#fff;
+        font-size:18px;
+      }
+      .mobile-menu .btn{margin-top:16px;width:100%}
+      .hero{padding:58px 0 72px}
+      .container{width:min(calc(100% - 28px),var(--max))}
+      .hero-actions{display:grid}
+      .hero-actions .btn{width:100%}
+      .app{grid-template-columns:1fr}
+      .side{display:none}
+      .product{min-height:408px}
+      .workspace{padding:16px}
+      .floating{display:none}
+      .mini-grid{grid-template-columns:1fr 1fr}
+      .mini-card:last-child{display:none}
+      .tools-grid,.pricing{grid-template-columns:1fr}
+      .privacy-row{grid-template-columns:44px 1fr}
+      .state{display:none}
+      .section{padding:70px 0}
+      .cta{padding:34px 22px}
+      .footer-grid{grid-template-columns:1fr;gap:30px}
+      .footer-bottom{flex-direction:column}
+    }
+
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        transition-duration:.01ms!important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="aurora-bg" aria-hidden="true"></div>
+  <div class="aurora-wave" aria-hidden="true"></div>
+
+  <a class="skip" href="#contenu">Aller au contenu</a>
+
+  <div class="announcement">
+    <span>PDFora IA est réservé aux offres Pro et Team.</span>
+    <a href="#tarifs">Voir les offres</a>
+  </div>
+
+  <header class="nav-wrap">
+    <nav class="container nav" aria-label="Navigation principale">
+      <a class="logo" href="/" aria-label="PDFora accueil">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M7 3.8h7.2l3 3v13.4H7V3.8Z" stroke="white" stroke-width="1.8"/>
+            <path d="M14.2 3.8v3h3M9.5 12h5M9.5 15.4h5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        PDFora
+      </a>
+
+      <div class="nav-links">
+        <a href="#outils">Outils</a>
+        <a href="#confidentialite">Confidentialité</a>
+        <a href="#tarifs">Tarifs</a>
+        <a href="#faq">FAQ</a>
+      </div>
+
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="/connexion">Connexion</a>
+        <a class="btn btn-primary" href="/inscription">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Créer un compte
+        </a>
+      </div>
+
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobileMenu">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <a href="#outils">Outils</a>
+    <a href="#confidentialite">Confidentialité</a>
+    <a href="#tarifs">Tarifs</a>
+    <a href="#faq">FAQ</a>
+    <a href="/connexion">Connexion</a>
+    <a class="btn btn-primary" href="/inscription">Créer un compte</a>
+  </div>
+
+  <main id="contenu">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Tous vos outils PDF et IA au même endroit.</p>
+          <h1>Vos PDF, traités <span class="glow-text">plus vite</span> avec PDFora.</h1>
+          <p class="hero-copy">
+            Fusionnez, divisez, compressez, convertissez, organisez, protégez et analysez vos documents depuis une interface française, claire et pensée pour les indépendants, assistants administratifs et petites entreprises.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn btn-primary" type="button" id="chooseFile">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Choisir un fichier
+            </button>
+            <a class="btn btn-ghost" href="#outils">Voir tous les outils</a>
+          </div>
+          <input id="fileInput" type="file" accept="application/pdf,image/png,image/jpeg" hidden>
+
+          <div class="proof">
+            <span><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Traitements locaux quand possible</span>
+            <span><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Historique privé</span>
+            <span><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Propulsé par Mistral AI</span>
+          </div>
+        </div>
+
+        <div class="product" aria-label="Aperçu du tableau de bord PDFora">
+          <div class="floating one">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l3 3v15H7V3ZM14 3v4h3M4 8v11h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            Fusion prête
+          </div>
+          <div class="floating two">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6L12 3Z" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Stockage privé
+          </div>
+
+          <div class="product-card">
+            <div class="product-inner">
+              <div class="browser">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="url">https://pdfora.shop/outils</span>
+              </div>
+
+              <div class="app">
+                <aside class="side">
+                  <div class="side-logo"><span class="mini-mark">P</span> PDFora</div>
+                  <div class="side-item active"><span class="side-dot"></span> Tableau</div>
+                  <div class="side-item"><span class="side-dot"></span> Outils</div>
+                  <div class="side-item"><span class="side-dot"></span> Documents</div>
+                  <div class="side-item"><span class="side-dot"></span> Historique</div>
+                  <div class="side-item"><span class="side-dot"></span> Facturation</div>
+                </aside>
+
+                <div class="workspace">
+                  <div class="workspace-top">
+                    <div>
+                      <small>OUTIL PDF</small>
+                      <h2>Fusionner des PDF</h2>
+                    </div>
+                    <span class="status">Prêt</span>
+                  </div>
+
+                  <div class="dropzone">
+                    <div>
+                      <span class="upload-icon">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 15V5m0 0L8.5 8.5M12 5l3.5 3.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                      <strong>Déposez vos fichiers PDF</strong>
+                      <span>Validation du format, ordre des pages et téléchargement sécurisé.</span>
+                      <div class="mock-progress"><i></i></div>
+                    </div>
+                  </div>
+
+                  <div class="mini-grid">
+                    <div class="mini-card"><b>25 Mo</b><span>Gratuit</span></div>
+                    <div class="mini-card"><b>300</b><span>Actions IA Pro</span></div>
+                    <div class="mini-card"><b>Privé</b><span>Bucket non public</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="outils">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Catalogue complet</p>
+          <h2>Tous les outils PDFora, visibles dès l’accueil.</h2>
+          <p>Chaque carte mène vers un vrai espace d’action : dépôt de fichier, validation, barre de progression, annulation, téléchargement et option d’enregistrement dans l’historique.</p>
+        </div>
+
+        <div class="tool-toolbar" aria-label="Catégories d’outils">
+          <button class="chip active" data-filter="all">Tous</button>
+          <button class="chip" data-filter="organiser">Organiser</button>
+          <button class="chip" data-filter="convertir">Convertir</button>
+          <button class="chip" data-filter="securiser">Sécuriser</button>
+          <button class="chip" data-filter="ia">IA</button>
+        </div>
+
+        <div class="tools-grid">
+          <a class="tool-card" href="/outils/fusionner-pdf" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l3 3v15H7V3ZM14 3v4h3M4 8v11h10M10 13h4M12 11v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Fusionner des PDF</h3>
+            <p>Regroupez plusieurs fichiers en un seul document propre.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/diviser-pdf" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h12v18H6V3ZM12 3v18M9 8h1M14 8h1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Diviser un PDF</h3>
+            <p>Séparez un document par pages ou par plages personnalisées.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/extraire-pages" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 3h10v14H8V3ZM5 7h10v14H5V7ZM9 12h2m-2 4h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Extraire des pages</h3>
+            <p>Gardez uniquement les pages utiles : 1,3-5,8.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/supprimer-pages" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 6h10M10 6V4h6v2M9 9v11h8V9M11.5 12v5M14.5 12v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Supprimer des pages</h3>
+            <p>Retirez les pages inutiles sans refaire tout le fichier.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/reorganiser-pages" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 4h8v6H8V4ZM8 14h8v6H8v-6ZM4 7h2m12 0h2M4 17h2m12 0h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Réorganiser les pages</h3>
+            <p>Déplacez les pages par glisser-déposer avant export.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/pivoter-pages" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M7 7h7v7H7V7ZM17 4v5h-5M17 9a7 7 0 1 1-2-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Faire pivoter</h3>
+            <p>Corrigez l’orientation de pages scannées ou mal tournées.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/compresser-pdf" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Compresser un PDF</h3>
+            <p>Réduisez la taille d’un fichier pour l’envoi ou l’archivage.</p>
+            <span class="meta"><span class="tag">Local/Serveur</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/images-en-pdf" data-category="convertir">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h9v7H4V5ZM15 8h5v11H8v-5M6 10l2-2 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Images en PDF</h3>
+            <p>Transformez JPG et PNG en document PDF partageable.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/pdf-en-images" data-category="convertir">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l3 3v15H6V3ZM15 3v4h3M9 14l2-2 2 2 2-3 2 4H8l1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>PDF en images</h3>
+            <p>Exportez chaque page en image pour vos dossiers ou présentations.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/pdf-en-word" data-category="convertir">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l3 3v15H6V3ZM15 3v4h3M8.5 12l1.3 5 2.2-4 2.2 4 1.3-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>PDF vers Word</h3>
+            <p>Préparez la conversion vers un document modifiable.</p>
+            <span class="meta"><span class="tag">Serveur</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/pagination" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h12v18H6V3ZM10 17h4M12 7v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Ajouter une pagination</h3>
+            <p>Numérotez automatiquement les pages de vos documents.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/filigrane" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 4h12v16H6V4ZM8.5 15.5 15.5 8.5M10 18l7-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Ajouter un filigrane</h3>
+            <p>Ajoutez un texte, une mention confidentielle ou une marque.</p>
+            <span class="meta"><span class="tag">Local</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/proteger-pdf" data-category="securiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M7 10V8a5 5 0 0 1 10 0v2M5 10h14v11H5V10ZM12 14v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Protéger par mot de passe</h3>
+            <p>Verrouillez un PDF si la bibliothèque active le permet réellement.</p>
+            <span class="meta"><span class="tag">Sécurité</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/deverrouiller-pdf" data-category="securiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M8 10V8a4 4 0 0 1 7.5-2M5 10h14v11H5V10ZM12 14v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Déverrouiller un PDF</h3>
+            <p>Ouvrez un fichier protégé lorsque vous possédez le mot de passe.</p>
+            <span class="meta"><span class="tag">Sécurité</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/metadonnees" data-category="organiser">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h12v18H6V3ZM9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Consulter les métadonnées</h3>
+            <p>Affichez titre, auteur, taille, pages et informations utiles.</p>
+            <span class="meta"><span class="tag">Lecture</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/outils/ocr" data-category="convertir">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 10h10M7 14h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>OCR PDF scanné</h3>
+            <p>Rendez le texte d’un scan détectable, copiable et exploitable.</p>
+            <span class="meta"><span class="tag">Serveur</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/tarifs?offre=pro" data-category="ia">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 1.2 4.2L17 9l-3.8 1.8L12 15l-1.2-4.2L7 9l3.8-1.8L12 3ZM18.5 14l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7.7-2.3Z" stroke="currentColor" stroke-width="1.5"/></svg></span>
+            <h3>Analyser avec PDFora IA</h3>
+            <p>Résumé court, résumé détaillé, points clés et questions-réponses.</p>
+            <span class="meta"><span class="tag">Pro/Team</span><span class="arrow">→</span></span>
+          </a>
+
+          <a class="tool-card" href="/tarifs?offre=pro" data-category="ia">
+            <span class="tool-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M9 11h6M9 15h4M7 3h10v18H7V3ZM18 8h2v10a3 3 0 0 1-3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <h3>Extraire tâches et dates</h3>
+            <p>Repérez échéances, actions à faire et éléments importants.</p>
+            <span class="meta"><span class="tag">Pro/Team</span><span class="arrow">→</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="confidentialite">
+      <div class="container split">
+        <div class="section-head">
+          <p class="eyebrow">Confidentialité claire</p>
+          <h2>PDFora distingue local, serveur et IA.</h2>
+          <p>Le site ne promet pas une confidentialité absolue quand un traitement distant est nécessaire. L’utilisateur sait ce qui se passe avant de lancer l’action.</p>
+        </div>
+
+        <div class="privacy-panel">
+          <div class="privacy-row">
+            <i><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v12H4V5ZM8 21h8M12 17v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i>
+            <div><h3>Traitement local</h3><p>Fusion, division, extraction, rotation et organisation lorsque c’est raisonnable.</p></div>
+            <span class="state">Local</span>
+          </div>
+          <div class="privacy-row">
+            <i><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 8 7.5 9.5 4.3-1.5 7.5-4.8 7.5-9.5V6L12 3Z" stroke="currentColor" stroke-width="1.7"/></svg></i>
+            <div><h3>Stockage privé</h3><p>Bucket Supabase privé, accès propriétaire et liens signés à durée limitée.</p></div>
+            <span class="state">Privé</span>
+          </div>
+          <div class="privacy-row">
+            <i><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 1.2 4.2L17 9l-3.8 1.8L12 15l-1.2-4.2L7 9l3.8-1.8L12 3Z" stroke="currentColor" stroke-width="1.5"/></svg></i>
+            <div><h3>Analyse IA annoncée</h3><p>Extraction contrôlée du texte, quota vérifié et résultat généré côté serveur.</p></div>
+            <span class="state">Mistral</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tarifs">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow">Plans PDFora</p>
+          <h2>Un plan gratuit, Starter inclus, puis Pro et Team.</h2>
+          <p>Les plans payants ne sont activés qu’après webhook Chariow signé. Le retour de paiement seul ne valide jamais un abonnement.</p>
+        </div>
+
+        <div class="pricing">
+          <article class="plan">
+            <div class="plan-name">Gratuit</div>
+            <div class="price">0 €</div>
+            <p>Pour commencer sans carte bancaire avec les outils PDF essentiels.</p>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Outils PDF locaux</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>25 Mo par fichier</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>2 analyses IA offertes</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Historique 7 jours</li>
+            </ul>
+            <a class="btn btn-ghost" href="/inscription">Créer un compte</a>
+          </article>
+
+          <article class="plan">
+            <div class="plan-name">Starter</div>
+            <div class="price">1,99 $ <small>unique</small></div>
+            <p>Pour traiter plus de fichiers et garder un historique plus longtemps.</p>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Toutes les fonctions Gratuit</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>50 Mo par fichier</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>20 analyses IA par mois</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Historique 30 jours</li>
+            </ul>
+            <a class="btn btn-primary" href="https://mentalrich.mychariow.shop/prd_j7wbei4c/checkout">Choisir Starter</a>
+          </article>
+
+          <article class="plan featured">
+            <span class="badge">Recommandé</span>
+            <div class="plan-name">Pro</div>
+            <div class="price">4,99 € <small>/ mois</small></div>
+            <p>Pour PDFora IA, les gros fichiers et les traitements réguliers.</p>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>200 Mo par fichier</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>300 actions IA par mois</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Traitement par lots</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Historique illimité</li>
+            </ul>
+            <a class="btn btn-primary" href="https://mentalrich.mychariow.shop/prd_8p7jjzfi/checkout">Choisir Pro</a>
+          </article>
+
+          <article class="plan">
+            <div class="plan-name">Team</div>
+            <div class="price">Sur devis</div>
+            <p>Pour une organisation avec quotas partagés et membres invités.</p>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Espaces partagés</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Rôles owner, admin, member</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Quotas mutualisés</li>
+              <li><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2"/></svg>Activation manuelle PDFora</li>
+            </ul>
+            <a class="btn btn-ghost" href="/contact?objet=offre-team">Contacter PDFora</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container faq">
+        <div>
+          <p class="eyebrow">Questions fréquentes</p>
+          <h2>Avant votre premier fichier.</h2>
+          <p style="color:var(--fog)">Besoin d’aide ? Contact : <a href="mailto:contact@pdfora.shop" style="color:#fff;text-decoration:underline;text-underline-offset:4px">contact@pdfora.shop</a>.</p>
+        </div>
+
+        <div class="faq-list">
+          <details>
+            <summary>PDFora IA est-il disponible pour tous les plans ?</summary>
+            <p>L’espace complet PDFora IA est réservé aux offres Pro et Team. Les utilisateurs gratuits ou Starter sont redirigés vers la page tarifs pour passer à Pro.</p>
+          </details>
+          <details>
+            <summary>Le paiement active-t-il immédiatement le plan ?</summary>
+            <p>Non. La validation se fait uniquement via le webhook Chariow signé. La page de succès affiche d’abord une vérification du paiement.</p>
+          </details>
+          <details>
+            <summary>Quels outils fonctionnent localement ?</summary>
+            <p>Les outils comme fusionner, diviser, extraire, réorganiser, pivoter, ajouter une pagination ou un filigrane peuvent fonctionner côté navigateur lorsque la taille du fichier le permet.</p>
+          </details>
+          <details>
+            <summary>Que se passe-t-il si une limite est atteinte ?</summary>
+            <p>L’action est bloquée proprement, la limite du plan est affichée, la consommation actuelle est indiquée et PDFora propose le plan supérieur sans détruire le travail déjà préparé.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="container">
+        <div class="cta">
+          <p class="eyebrow">Prêt à traiter vos documents ?</p>
+          <h2>Tous vos outils PDF et IA au même endroit.</h2>
+          <p>Ouvrez un outil, ajoutez un fichier, suivez la progression et récupérez un vrai résultat exploitable. PDFora garde l’interface simple, les limites visibles et les actions réelles.</p>
+          <a class="btn btn-primary" href="/outils">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Découvrir les outils
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="/">
+            <span class="mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M7 3.8h7.2l3 3v13.4H7V3.8Z" stroke="white" stroke-width="1.8"/>
+                <path d="M14.2 3.8v3h3M9.5 12h5M9.5 15.4h5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            PDFora
+          </a>
+          <p>Tous vos outils PDF et IA au même endroit. SaaS français pour traiter, organiser et analyser vos documents depuis le navigateur.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Produit</h3>
+          <div class="footer-links">
+            <a href="/outils">Tous les outils</a>
+            <a href="/tarifs?offre=pro">PDFora IA</a>
+            <a href="/tarifs">Tarifs</a>
+            <a href="/tableau-de-bord">Tableau de bord</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>Compte</h3>
+          <div class="footer-links">
+            <a href="/connexion">Connexion</a>
+            <a href="/inscription">Créer un compte</a>
+            <a href="/mot-de-passe-oublie">Mot de passe oublié</a>
+            <a href="/facturation">Facturation</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>Légal</h3>
+          <div class="footer-links">
+            <a href="/confidentialite">Confidentialité</a>
+            <a href="/conditions">Conditions</a>
+            <a href="/mentions-legales">Mentions légales</a>
+            <a href="/contact">Contact</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 PDFora. Tous droits réservés.</span>
+        <span>Propulsé par Mistral AI pour les fonctions d’analyse.</span>
+      </div>
+    </div>
+  </footer>
+
+  <aside class="consent" id="consent" role="dialog" aria-labelledby="consentTitle" aria-describedby="consentText" hidden>
+    <h2 id="consentTitle">Choix de confidentialité</h2>
+    <p id="consentText">Avec votre accord, PDFora peut charger Google AdSense. Le refus ne bloque aucun outil PDF.</p>
+    <div class="consent-actions">
+      <button class="btn btn-ghost" id="rejectAds" type="button">Refuser</button>
+      <button class="btn btn-primary" id="acceptAds" type="button">Accepter</button>
+    </div>
+  </aside>
+
+  <script>
+    const ADSENSE_CLIENT = "ca-pub-8634052650473065";
+    const CONSENT_KEY = "pdfora_ads_consent_v3";
+
+    function loadAdSense(){
+      if(document.querySelector("script[data-adsense]")) return;
+      const s = document.createElement("script");
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_CLIENT;
+      s.dataset.adsense = "true";
+      document.head.appendChild(s);
+    }
+
+    function setConsent(value){
+      localStorage.setItem(CONSENT_KEY,value);
+      document.getElementById("consent").hidden = true;
+      if(value === "granted") loadAdSense();
+    }
+
+    function initConsent(){
+      const value = localStorage.getItem(CONSENT_KEY);
+      if(value === "granted") loadAdSense();
+      if(!value) document.getElementById("consent").hidden = false;
+    }
+
+    document.getElementById("acceptAds").addEventListener("click",()=>setConsent("granted"));
+    document.getElementById("rejectAds").addEventListener("click",()=>setConsent("denied"));
+
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+
+    function closeMenu(){
+      mobileMenu.classList.remove("open");
+      document.body.classList.remove("menu-open");
+      menuBtn.setAttribute("aria-expanded","false");
+      mobileMenu.setAttribute("aria-hidden","true");
+    }
+
+    menuBtn.addEventListener("click",()=>{
+      const open = !mobileMenu.classList.contains("open");
+      mobileMenu.classList.toggle("open",open);
+      document.body.classList.toggle("menu-open",open);
+      menuBtn.setAttribute("aria-expanded",String(open));
+      mobileMenu.setAttribute("aria-hidden",String(!open));
+    });
+
+    mobileMenu.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeMenu));
+
+    const chooseFile = document.getElementById("chooseFile");
+    const fileInput = document.getElementById("fileInput");
+
+    chooseFile.addEventListener("click",()=>fileInput.click());
+    fileInput.addEventListener("change",()=>{
+      const file = fileInput.files && fileInput.files[0];
+      if(!file) return;
+      const ok = ["application/pdf","image/png","image/jpeg"].includes(file.type);
+      if(!ok){
+        alert("Format non pris en charge. Choisissez un PDF, un PNG ou un JPG.");
+        fileInput.value = "";
+        return;
+      }
+      window.location.href = "/outils";
+    });
+
+    document.querySelectorAll(".btn").forEach(btn=>{
+      btn.addEventListener("pointerdown",e=>{
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width,rect.height);
+        const ripple = document.createElement("span");
+        ripple.className = "ripple";
+        ripple.style.width = size + "px";
+        ripple.style.height = size + "px";
+        ripple.style.left = e.clientX - rect.left - size / 2 + "px";
+        ripple.style.top = e.clientY - rect.top - size / 2 + "px";
+        btn.appendChild(ripple);
+        btn.classList.add("clicked");
+        setTimeout(()=>{ripple.remove();btn.classList.remove("clicked")},560);
+      });
+    });
+
+    const chips = document.querySelectorAll(".chip");
+    const cards = document.querySelectorAll(".tool-card");
+
+    chips.forEach(chip=>{
+      chip.addEventListener("click",()=>{
+        chips.forEach(c=>c.classList.remove("active"));
+        chip.classList.add("active");
+        const filter = chip.dataset.filter;
+
+        cards.forEach(card=>{
+          const show = filter === "all" || card.dataset.category === filter;
+          card.style.display = show ? "flex" : "none";
+        });
+      });
+    });
+
+    initConsent();
+  </script>
+</body>
+</html>
